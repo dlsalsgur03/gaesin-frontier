@@ -18,6 +18,7 @@ const MINUTE = 60_000;
  *   IP를 함께 묶어, 다른 사람이 일부러 틀려서 내 계정을 잠그지는 못하게 한다.
  * - invite-code: 한 사용자의 초대 코드 참여 요청. 코드를 무작위로 맞혀 보는 것을 막는다.
  * - account-delete: 한 사용자의 회원 탈퇴 요청. 로그인된 화면에서 비밀번호를 대입해 보는 것을 막는다.
+ * - password-change: 한 사용자의 비밀번호 변경 요청. 현재 비밀번호를 대입해 보는 것을 막는다.
  */
 export const RATE_LIMITS: ThrottlerOptions[] = [
   { name: 'login-ip', ttl: MINUTE, limit: 30 },
@@ -47,6 +48,13 @@ export const RATE_LIMITS: ThrottlerOptions[] = [
     limit: 5,
     blockDuration: 10 * MINUTE,
     // JwtAuthGuard 다음에 실행되므로 로그인한 사용자 ID가 있다.
+    getTracker: (req: Record<string, any>) => `user:${String(req.userId)}`,
+  },
+  {
+    name: 'password-change',
+    ttl: 10 * MINUTE,
+    limit: 5,
+    blockDuration: 10 * MINUTE,
     getTracker: (req: Record<string, any>) => `user:${String(req.userId)}`,
   },
 ];
@@ -94,4 +102,10 @@ export class InviteCodeRateLimitGuard extends RateLimitGuard {
 export class AccountDeleteRateLimitGuard extends RateLimitGuard {
   protected readonly names = ['account-delete'];
   protected readonly action = '회원 탈퇴';
+}
+
+@Injectable()
+export class PasswordChangeRateLimitGuard extends RateLimitGuard {
+  protected readonly names = ['password-change'];
+  protected readonly action = '비밀번호 변경';
 }

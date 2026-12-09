@@ -4,6 +4,7 @@ import {
   AccountDeleteRateLimitGuard,
   InviteCodeRateLimitGuard,
   LoginRateLimitGuard,
+  PasswordChangeRateLimitGuard,
   RATE_LIMITS,
 } from './rate-limit';
 
@@ -17,12 +18,14 @@ import {
     LoginRateLimitGuard,
     InviteCodeRateLimitGuard,
     AccountDeleteRateLimitGuard,
+    PasswordChangeRateLimitGuard,
   ],
   exports: [
     ThrottlerModule,
     LoginRateLimitGuard,
     InviteCodeRateLimitGuard,
     AccountDeleteRateLimitGuard,
+    PasswordChangeRateLimitGuard,
   ],
 })
 export class RateLimitModule {}

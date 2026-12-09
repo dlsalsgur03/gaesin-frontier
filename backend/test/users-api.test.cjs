@@ -88,6 +88,8 @@ before(async () => {
     ['owner', '팀장'],
     ['member', '팀원'],
     ['limited', '대입 시험'],
+    ['changer', '비번 변경'],
+    ['passwordLimited', '비번 대입'],
   ]) {
     users[key] = await prisma.user.create({
       data: { email: `${key}@example.test`, nickname, passwordHash },
@@ -453,4 +455,95 @@ test('탈퇴 비밀번호는 10분에 5번까지만 시도할 수 있다', async
     .expect(429);
   assert.ok(Number(blocked.headers['retry-after']) > 0);
   await as('limited').get('/auth/me').expect(200);
+});
+
+test('비밀번호를 바꾸면 다른 기기의 로그인은 끊기고 이 브라우저는 새 쿠키로 유지된다', async () => {
+  const id = users.changer.id.toString();
+  // 다른 기기에 남아 있는 토큰. 변경 시각보다 먼저 발급됐다.
+  const oldCookie = `__Host-access_token=${jwt.sign({
+    sub: id,
+    iat: Math.floor(Date.now() / 1000) - 10,
+  })}`;
+  const put = (body, cookie = oldCookie) =>
+    request(server).put('/users/me/password').set('Cookie', cookie).send(body);
+  const NEW_PASSWORD = 'new-horse-battery-staple';
+
+  await request(server)
+    .put('/users/me/password')
+    .send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD })
+    .expect(401);
+  // 입력 오류도 시도 횟수에 들어가므로(10분 5회) 다른 사용자로 확인한다.
+  for (const body of [
+    { currentPassword: PASSWORD },
+    { currentPassword: PASSWORD, newPassword: 'short12' },
+    { currentPassword: PASSWORD, newPassword: 'x'.repeat(129) },
+    { currentPassword: '', newPassword: NEW_PASSWORD },
+    { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, x: 1 },
+  ])
+    await as('limited').put('/users/me/password').send(body).expect(400);
+  const wrong = await put({
+    currentPassword: 'wrong-password',
+    newPassword: NEW_PASSWORD,
+  }).expect(403);
+  assert.equal(wrong.body.message, '현재 비밀번호가 올바르지 않습니다.');
+  const same = await put({
+    currentPassword: PASSWORD,
+    newPassword: PASSWORD,
+  }).expect(400);
+  assert.equal(same.body.message, '새 비밀번호가 현재 비밀번호와 같습니다.');
+
+  const otherDevice = await connect({ cookie: oldCookie });
+  await settle();
+  const disconnected = nextEvent(otherDevice, 'disconnect');
+  const res = await put({
+    currentPassword: PASSWORD,
+    newPassword: NEW_PASSWORD,
+  }).expect(200);
+  assert.equal(res.body.message, '비밀번호를 변경했습니다.');
+  const newCookie = res.headers['set-cookie']
+    .find((cookie) => cookie.startsWith('__Host-access_token='))
+    ?.split(';')[0];
+  assert.ok(newCookie && newCookie !== '__Host-access_token=');
+  assert.equal(await disconnected, 'io server disconnect');
+
+  // 이전 토큰은 REST·소켓 모두 거부하고, 새 쿠키는 그대로 쓸 수 있다.
+  await request(server).get('/auth/me').set('Cookie', oldCookie).expect(401);
+  const rejected = await connect({ cookie: oldCookie }).then(
+    () => assert.fail('연결되면 안 됩니다.'),
+    (error) => error,
+  );
+  assert.equal(rejected.data?.code, 'UNAUTHENTICATED');
+  const me = await request(server)
+    .get('/auth/me')
+    .set('Cookie', newCookie)
+    .expect(200);
+  assert.equal(me.body.user.id, id);
+  (await connect({ cookie: newCookie })).disconnect();
+
+  // 이전 비밀번호로는 로그인할 수 없고 새 비밀번호로는 된다.
+  const login = (password) =>
+    request(server)
+      .post('/auth/login')
+      .set('Origin', ORIGIN)
+      .send({ email: 'changer@example.test', password });
+  await login(PASSWORD).expect(401);
+  await login(NEW_PASSWORD).expect(200);
+});
+
+test('비밀번호 변경은 10분에 5번까지만 시도할 수 있다', async () => {
+  const body = {
+    currentPassword: 'wrong-password',
+    newPassword: 'whatever-123',
+  };
+  for (let i = 0; i < 5; i += 1)
+    await as('passwordLimited')
+      .put('/users/me/password')
+      .send(body)
+      .expect(403);
+  const blocked = await as('passwordLimited')
+    .put('/users/me/password')
+    .send({ currentPassword: PASSWORD, newPassword: 'whatever-123' })
+    .expect(429);
+  assert.ok(Number(blocked.headers['retry-after']) > 0);
+  assert.match(blocked.body.message, /비밀번호 변경/);
 });

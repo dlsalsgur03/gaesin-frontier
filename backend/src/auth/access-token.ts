@@ -81,25 +81,27 @@ export function readAccessToken(header: string | undefined, origin: unknown) {
 
 /**
  * HTTP 요청과 소켓 연결이 같은 규칙으로 access_token을 검증한다.
- * 유효하면 사용자 ID와 만료 시각(초)을, 아니면 null을 돌려준다.
+ * 유효하면 사용자 ID와 발급·만료 시각(초)을, 아니면 null을 돌려준다.
  */
 export async function verifyAccessToken(
   jwtService: JwtService,
   token: unknown,
-): Promise<{ userId: string; exp: number } | null> {
+): Promise<{ userId: string; iat: number; exp: number } | null> {
   if (typeof token !== 'string' || !token) return null;
   try {
     const payload = await jwtService.verifyAsync<{
       sub?: unknown;
+      iat?: unknown;
       exp?: unknown;
     }>(token);
     if (
       typeof payload.sub !== 'string' ||
       !/^[1-9]\d*$/.test(payload.sub) ||
+      typeof payload.iat !== 'number' ||
       typeof payload.exp !== 'number'
     )
       return null;
-    return { userId: payload.sub, exp: payload.exp };
+    return { userId: payload.sub, iat: payload.iat, exp: payload.exp };
   } catch {
     return null;
   }

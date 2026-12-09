@@ -4,7 +4,9 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
+import { passwordChangedNow } from '../auth/session';
 import { removeStoredFiles } from '../files/file-storage';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
@@ -18,6 +20,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeGateway,
+    private readonly jwtService: JwtService,
   ) {}
 
   async updateProfile(userId: string, nickname: string) {
@@ -47,6 +50,39 @@ export class UsersService {
     });
     this.realtime.accountChanged(id);
     return { settings: toSettings(row) };
+  }
+
+  /**
+   * 비밀번호 변경. 이전에 발급된 로그인 토큰(다른 탭·기기)은 모두 무효가 되고,
+   * 지금 요청한 브라우저에는 새 토큰을 돌려준다(컨트롤러가 쿠키로 내려준다).
+   */
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    const id = BigInt(userId);
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id },
+      select: { passwordHash: true },
+    });
+    // 401은 프론트가 로그아웃으로 처리하므로 틀린 비밀번호는 403으로 알린다.
+    if (!(await argon2.verify(user.passwordHash, currentPassword)))
+      throw new ForbiddenException('현재 비밀번호가 올바르지 않습니다.');
+    if (await argon2.verify(user.passwordHash, newPassword))
+      throw new BadRequestException('새 비밀번호가 현재 비밀번호와 같습니다.');
+
+    const passwordHash = await argon2.hash(newPassword, {
+      type: argon2.argon2id,
+    });
+    await this.prisma.user.update({
+      where: { id },
+      data: { passwordHash, passwordChangedAt: passwordChangedNow() },
+    });
+    const accessToken = await this.jwtService.signAsync({ sub: userId });
+    // 이전 토큰으로 연결된 소켓을 모두 끊는다. 지금 브라우저는 새 쿠키로 다시 연결한다.
+    this.realtime.disconnectUser(id);
+    return { accessToken };
   }
 
   /**
