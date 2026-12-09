@@ -180,3 +180,32 @@ test("윤년과 연도 이동에서도 42일 달력에 모든 날짜가 포함�
   assert.equal(dateKey(moveMonth(new Date(2026, 11, 31), 1)), "2027-01-01");
   assert.equal(dateKey(moveMonth(new Date(2026, 0, 31), -1)), "2025-12-01");
 });
+
+test("월요일 시작이면 각 주가 월요일부터 일요일까지이고 이 달 전체를 덮는다", () => {
+  // 2026년 2월 1일은 일요일, 3월 1일도 일요일이다.
+  for (const month of [
+    new Date(2026, 1, 1),
+    new Date(2026, 2, 1),
+    new Date(2026, 8, 1),
+  ]) {
+    const weeks = getMonthWeeks(month, 1);
+    assert.equal(weeks.length, 6);
+    for (const dates of weeks) {
+      assert.equal(dates[0].getDay(), 1);
+      assert.equal(dates[6].getDay(), 0);
+    }
+    const keys = weeks.flat().map(dateKey);
+    const last = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+    assert.ok(keys.includes(dateKey(month)));
+    assert.ok(keys.includes(dateKey(last)));
+    assert.ok(keys[0] <= dateKey(month));
+  }
+  assert.equal(
+    dateKey(getMonthWeeks(new Date(2026, 1, 1), 1)[0][0]),
+    "2026-01-26",
+  );
+  assert.equal(
+    dateKey(getMonthWeeks(new Date(2026, 1, 1), 0)[0][0]),
+    "2026-02-01",
+  );
+});

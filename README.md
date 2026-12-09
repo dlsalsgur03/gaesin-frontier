@@ -94,7 +94,7 @@ DB 비밀번호는 DB를 처음 만들 때만 적용되므로, 바꾸려면 `doc
 | 위치 | 명령 |
 | --- | --- |
 | `backend/` | `npm run lint`, `npx tsc --noEmit -p tsconfig.json` |
-| `backend/` | `npm run test:calendar`, `npm run test:teams`, `npm run test:files`, `npm run test:chat`, `npm run test:schedules`, `npm run test:rate-limit`, `npm run test:auth` — 로컬 PostgreSQL(`docker compose up -d db`) 필요 |
+| `backend/` | `npm run test:calendar`, `npm run test:teams`, `npm run test:files`, `npm run test:chat`, `npm run test:schedules`, `npm run test:rate-limit`, `npm run test:auth`, `npm run test:users` — 로컬 PostgreSQL(`docker compose up -d db`) 필요 |
 | `frontend/` | `npm run lint`, `npx tsc --noEmit`, `npm run test:calendar`, `npm run build` |
 
 백엔드 통합 테스트는 `DATABASE_URL`의 로컬 DB에 무작위 스키마를 만들어 쓰고 끝나면 지운다.
@@ -125,9 +125,10 @@ DB 비밀번호는 DB를 처음 만들 때만 적용되므로, 바꾸려면 `doc
 | `POST /auth/login` | IP + 이메일 | 1분에 5번, 넘으면 5분 차단 |
 | `POST /auth/login` | IP | 1분에 30번 |
 | `POST /teams/join` | 로그인한 사용자 | 10분에 10번, 넘으면 10분 차단 |
+| `DELETE /users/me`(회원 탈퇴) | 로그인한 사용자 | 10분에 5번, 넘으면 10분 차단 |
 
 기록은 서버 메모리에 있어 서버를 다시 켜면 초기화된다. 프록시 뒤에 배포하면 `TRUST_PROXY`를 프록시 단계 수로 지정해야
 사용자마다 따로 센다(지정하지 않으면 모든 사용자가 프록시 IP 하나로 묶인다). 규칙은 `backend/src/rate-limit/rate-limit.ts`에 있다.
 
-API 계약은 `backend/src/{assignments,calendar,teams,team-assignments,files,chat,schedules}/README.md`에,
+API 계약은 `backend/src/{assignments,calendar,teams,team-assignments,files,chat,schedules,users}/README.md`에,
 실시간 연결(소켓 인증·이벤트)은 `backend/src/realtime/README.md`에 있다.

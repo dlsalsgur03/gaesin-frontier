@@ -25,7 +25,7 @@ import {
 } from "@/lib/unread";
 
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 /** 맨 아래에서 이 정도 안쪽이면 새 메시지가 올 때 따라 내려간다. */
 const STICK_THRESHOLD_PX = 80;
@@ -112,7 +112,7 @@ function MessageItem({
         className={`flex max-w-[85%] items-end gap-1.5 sm:max-w-[70%] ${mine ? "flex-row-reverse" : ""}`}
       >
         <p
-          className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${mine ? "bg-blue-600 text-white" : "bg-zinc-100 text-zinc-900"}`}
+          className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${mine ? "bg-accent-600 text-white" : "bg-zinc-100 text-zinc-900"}`}
         >
           {mine && <span className="sr-only">나: </span>}
           {message.content}
@@ -439,7 +439,7 @@ export default function TeamChat({
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
           >
             새 메시지 보기 ↓
           </button>
@@ -495,7 +495,7 @@ export default function TeamChat({
           <button
             type="submit"
             disabled={sending || trimmedLength === 0 || phase !== "ready"}
-            className="min-h-12 shrink-0 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+            className="min-h-12 shrink-0 rounded-lg bg-accent-600 px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 disabled:opacity-50"
           >
             {sending ? "보내는 중" : "보내기"}
           </button>

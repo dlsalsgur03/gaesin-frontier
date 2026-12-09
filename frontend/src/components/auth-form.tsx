@@ -12,8 +12,8 @@ type AuthFormProps = {
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 " +
-  "text-zinc-900 outline-none focus:border-blue-600 focus:ring-2 " +
-  "focus:ring-blue-100 disabled:bg-zinc-100";
+  "text-zinc-900 outline-none focus:border-accent-600 focus:ring-2 " +
+  "focus:ring-accent-100 disabled:bg-zinc-100";
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
@@ -120,7 +120,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="flex flex-1 items-center justify-center bg-zinc-50 px-6 py-12 text-zinc-900">
       <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <p className="mb-2 text-sm font-semibold text-blue-600">모아</p>
+        <p className="mb-2 text-sm font-semibold text-accent-600">모아</p>
 
         <h1 className="text-2xl font-bold">
           {isSignup ? "회원가입" : "로그인"}
@@ -134,7 +134,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
             <Link
               href="/login"
-              className="block rounded-xl bg-blue-600 px-4 py-3 text-center font-semibold text-white hover:bg-blue-700"
+              className="block rounded-xl bg-accent-600 px-4 py-3 text-center font-semibold text-white hover:bg-accent-700"
             >
               로그인하러 가기
             </Link>
@@ -220,7 +220,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-accent-600 px-4 py-3 font-semibold text-white hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? "처리 중..." : isSignup ? "회원가입" : "로그인"}
               </button>
@@ -230,7 +230,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               {isSignup ? "이미 계정이 있나요? " : "아직 계정이 없나요? "}
               <Link
                 href={isSignup ? "/login" : "/signup"}
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-accent-600 hover:underline"
               >
                 {isSignup ? "로그인" : "회원가입"}
               </Link>

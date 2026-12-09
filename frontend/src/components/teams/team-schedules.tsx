@@ -8,7 +8,7 @@ import { formatScheduleRange, type Schedule } from "@/lib/schedules";
 import ScheduleEditorDialog from "../schedules/schedule-editor-dialog";
 
 const buttonClass =
-  "min-h-10 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 function ScheduleList({
   schedules,
@@ -29,7 +29,7 @@ function ScheduleList({
             type="button"
             onClick={() => onOpen(schedule)}
             aria-haspopup="dialog"
-            className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+            className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-accent-600"
           >
             <p className="break-words font-semibold text-zinc-900">
               {schedule.title}
@@ -131,7 +131,7 @@ export default function TeamSchedules({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`${buttonClass} border-blue-600 bg-blue-600 text-white`}
+            className={`${buttonClass} border-accent-600 bg-accent-600 text-white`}
             onClick={() => {
               setNotice("");
               setEditor({});
@@ -142,7 +142,7 @@ export default function TeamSchedules({
         </div>
       </div>
       {notice && (
-        <p role="status" className="text-sm text-blue-700">
+        <p role="status" className="text-sm text-accent-700">
           {notice}
         </p>
       )}

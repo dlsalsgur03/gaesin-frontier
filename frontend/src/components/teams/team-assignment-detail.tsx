@@ -17,7 +17,7 @@ import FilePanel from "../files/file-panel";
 import { useTeamChanged } from "@/lib/realtime";
 
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 /** 팀 과제 상세와 할 일 목록. 할 일의 진행 상태는 목록에서 바로 바꿀 수 있다. */
 export default function TeamAssignmentDetail({
@@ -230,7 +230,7 @@ export default function TeamAssignmentDetail({
         </p>
       )}
       {notice && (
-        <p role="status" className="text-sm text-blue-700">
+        <p role="status" className="text-sm text-accent-700">
           {notice}
         </p>
       )}
@@ -247,7 +247,7 @@ export default function TeamAssignmentDetail({
           </div>
           <button
             type="button"
-            className={`${buttonClass} border-blue-600 bg-blue-600 text-white`}
+            className={`${buttonClass} border-accent-600 bg-accent-600 text-white`}
             onClick={() => setTaskEditor({})}
           >
             할 일 추가

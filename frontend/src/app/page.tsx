@@ -3,15 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, apiRequest } from "../lib/api";
-import { disconnectRealtime } from "../lib/realtime";
+import { applyAppearance } from "../lib/appearance";
+import { disconnectRealtime, useRealtimeEvent } from "../lib/realtime";
+import type { User } from "../lib/user";
 import WorkspaceTabs from "@/components/workspace-tabs";
-
-type User = {
-  id: string;
-  email: string;
-  nickname: string;
-  createdAt: string;
-};
 
 export default function Home() {
   const router = useRouter();
@@ -19,6 +14,8 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  // 다른 탭·기기에서 닉네임·화면 설정을 바꾸면 늘려서 다시 불러온다.
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -29,6 +26,8 @@ export default function Home() {
 
         if (active) {
           setUser(data.user);
+          // 계정에 저장된 화면 설정을 적용하고 이 브라우저에도 기억한다.
+          applyAppearance(data.user.settings);
         }
       } catch (error: unknown) {
         if (!active) return;
@@ -37,6 +36,8 @@ export default function Home() {
           router.replace("/login");
           return;
         }
+        // 다시 불러오기에 실패하면 지금 화면을 그대로 둔다.
+        if (revision > 0) return;
 
         setError(
           error instanceof Error
@@ -51,7 +52,13 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [revision, router]);
+
+  useRealtimeEvent(
+    "account:changed",
+    () => setRevision((value) => value + 1),
+    user !== null,
+  );
 
   async function handleLogout() {
     if (isLoggingOut) return;
@@ -97,7 +104,7 @@ export default function Home() {
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+              className="rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 disabled:opacity-50"
             >
               {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
             </button>
@@ -123,14 +130,14 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="text-sm font-semibold text-blue-600"
+                className="text-sm font-semibold text-accent-600"
               >
                 다시 시도
               </button>
             )}
           </div>
         )}
-        {user && <WorkspaceTabs myUserId={user.id} />}
+        {user && <WorkspaceTabs user={user} onUserChange={setUser} />}
       </div>
     </main>
   );

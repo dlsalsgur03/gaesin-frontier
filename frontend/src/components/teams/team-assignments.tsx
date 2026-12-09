@@ -19,7 +19,7 @@ const filters = [
   ...assignmentStatuses,
 ] as const;
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 /** 팀룸의 과제 탭. 목록에서 과제를 고르면 할 일을 관리하는 상세 화면으로 바뀐다. */
 export default function TeamAssignments({
@@ -120,7 +120,7 @@ export default function TeamAssignments({
               type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
-              className={`min-h-10 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${filter === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500"}`}
+              className={`min-h-10 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 ${filter === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500"}`}
             >
               {label}
             </button>
@@ -129,7 +129,7 @@ export default function TeamAssignments({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`${buttonClass} border-blue-600 bg-blue-600 text-white`}
+            className={`${buttonClass} border-accent-600 bg-accent-600 text-white`}
             onClick={() => setCreating(true)}
           >
             팀 과제 등록
@@ -137,7 +137,7 @@ export default function TeamAssignments({
         </div>
       </div>
       {notice && (
-        <p role="status" className="text-sm text-blue-700">
+        <p role="status" className="text-sm text-accent-700">
           {notice}
         </p>
       )}
@@ -181,7 +181,7 @@ export default function TeamAssignments({
                       setSelected(task.id);
                     }}
                     aria-label={`${task.title} 열기`}
-                    className="flex w-full flex-col gap-2 rounded-lg px-3 py-4 text-left hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600 sm:flex-row sm:items-start sm:justify-between"
+                    className="flex w-full flex-col gap-2 rounded-lg px-3 py-4 text-left hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-accent-600 sm:flex-row sm:items-start sm:justify-between"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="break-words font-semibold text-zinc-900">

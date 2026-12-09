@@ -10,6 +10,7 @@ import { TeamAssignmentsModule } from './team-assignments/team-assignments.modul
 import { FilesModule } from './files/files.module';
 import { ChatModule } from './chat/chat.module';
 import { SchedulesModule } from './schedules/schedules.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { SchedulesModule } from './schedules/schedules.module';
     FilesModule,
     ChatModule,
     SchedulesModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

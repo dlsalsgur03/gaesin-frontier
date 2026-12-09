@@ -19,7 +19,7 @@ type AssignmentOption = { id: string; title: string };
 const ALL = "all";
 const UNTAGGED = "none";
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 const selectClass =
   "min-h-10 max-w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-2 text-sm";
 
@@ -225,7 +225,7 @@ export default function FilePanel({
             </select>
           )}
           <label
-            className={`${buttonClass} cursor-pointer border-blue-600 bg-blue-600 text-white focus-within:outline-2 focus-within:outline-blue-600 ${disabled ? "pointer-events-none opacity-50" : ""}`}
+            className={`${buttonClass} cursor-pointer border-accent-600 bg-accent-600 text-white focus-within:outline-2 focus-within:outline-accent-600 ${disabled ? "pointer-events-none opacity-50" : ""}`}
           >
             {busy ? "처리 중..." : "파일 올리기"}
             <input
@@ -253,7 +253,7 @@ export default function FilePanel({
         </p>
       )}
       {notice && (
-        <p role="status" className="text-sm text-blue-700">
+        <p role="status" className="text-sm text-accent-700">
           {notice}
         </p>
       )}
@@ -322,7 +322,7 @@ export default function FilePanel({
                       <button
                         type="button"
                         onClick={() => void download(file)}
-                        className="break-all text-left font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600"
+                        className="break-all text-left font-medium text-accent-700 hover:underline focus-visible:outline-2 focus-visible:outline-accent-600"
                         aria-label={`${file.fileName} 내려받기`}
                       >
                         {file.fileName}

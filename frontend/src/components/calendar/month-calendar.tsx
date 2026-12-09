@@ -8,6 +8,7 @@ import {
   getMonthWeeks,
   moveMonth,
   startOfMonth,
+  type WeekStartDay,
 } from "@/lib/calendar/dates";
 import type { CalendarAssignment, CalendarTask } from "@/lib/calendar/types";
 import type { Schedule } from "@/lib/schedules";
@@ -24,13 +25,14 @@ const filters = [
   { value: "team", label: "팀" },
 ] as const;
 const buttonClass =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600";
 
 export default function MonthCalendar({
   assignments,
   schedules,
   tasks,
   month,
+  weekStart,
   onMonthChange,
   isLoading,
   error,
@@ -40,6 +42,7 @@ export default function MonthCalendar({
   schedules: readonly Schedule[];
   tasks: readonly CalendarTask[];
   month: Date;
+  weekStart: WeekStartDay;
   onMonthChange: (month: Date) => void;
   isLoading: boolean;
   error: string;
@@ -67,7 +70,12 @@ export default function MonthCalendar({
   const [taskError, setTaskError] = useState("");
   const monthLabel = `${month.getFullYear()}년 ${month.getMonth() + 1}월`;
   const todayKey = dateKey(today);
-  const weeks = getMonthWeeks(month);
+  const weeks = getMonthWeeks(month, weekStart);
+  // 요일 머리글도 주 시작 요일부터 돌려 세운다. 값은 Date.getDay()(일요일 0).
+  const weekdayOrder = Array.from(
+    { length: 7 },
+    (_, index) => (index + weekStart) % 7,
+  );
   const firstDate = dateKey(weeks[0][0]);
   const lastDate = dateKey(weeks[5][6]);
   const visibleAssignments = assignments.filter(
@@ -217,7 +225,7 @@ export default function MonthCalendar({
           </button>
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-blue-600"
+            className="h-2 w-2 rounded-full bg-accent-600"
           />
           <span className="text-sm text-zinc-600">오늘</span>
         </div>
@@ -276,7 +284,7 @@ export default function MonthCalendar({
               type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
-              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${filter === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"}`}
+              className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${filter === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"}`}
             >
               {label}
             </button>
@@ -314,7 +322,7 @@ export default function MonthCalendar({
         </div>
       </div>
       {notice && (
-        <p role="status" className="px-5 pb-3 text-sm text-blue-700 sm:px-7">
+        <p role="status" className="px-5 pb-3 text-sm text-accent-700 sm:px-7">
           {notice}
         </p>
       )}
@@ -332,7 +340,7 @@ export default function MonthCalendar({
           <button
             type="button"
             onClick={onReload}
-            className="min-h-10 rounded-lg px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-blue-600"
+            className="min-h-10 rounded-lg px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-accent-600"
           >
             다시 시도
           </button>
@@ -361,12 +369,12 @@ export default function MonthCalendar({
             aria-hidden="true"
             className="grid grid-cols-7 border-y border-zinc-200 bg-zinc-50"
           >
-            {weekdays.map((day, index) => (
+            {weekdayOrder.map((day) => (
               <div
                 key={day}
-                className={`px-1 py-3 text-center text-xs font-semibold sm:px-3 sm:text-sm ${index === 0 ? "text-red-500" : index === 6 ? "text-blue-600" : "text-zinc-500"}`}
+                className={`px-1 py-3 text-center text-xs font-semibold sm:px-3 sm:text-sm ${day === 0 ? "text-red-500" : day === 6 ? "text-blue-600" : "text-zinc-500"}`}
               >
-                {day}
+                {weekdays[day]}
               </div>
             ))}
           </div>
