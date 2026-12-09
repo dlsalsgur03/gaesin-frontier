@@ -14,10 +14,19 @@ export function dateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/** 일요일부터 시작하는 6주. 시간을 더하지 않고 날짜를 계산해 DST에도 대응한다. */
-export function getMonthWeeks(month: Date): Date[][] {
+/** 한 주의 첫 요일(Date.getDay 값). 일요일 0, 월요일 1. */
+export type WeekStartDay = 0 | 1;
+
+export const weekStartDay = (weekStart: "sunday" | "monday"): WeekStartDay =>
+  weekStart === "monday" ? 1 : 0;
+
+/** 이 달 1일이 든 주부터 6주. 시간을 더하지 않고 날짜를 계산해 DST에도 대응한다. */
+export function getMonthWeeks(
+  month: Date,
+  weekStart: WeekStartDay = 0,
+): Date[][] {
   const firstDay = startOfMonth(month);
-  const startDay = 1 - firstDay.getDay();
+  const startDay = 1 - ((firstDay.getDay() - weekStart + 7) % 7);
 
   return Array.from({ length: 6 }, (_, week) =>
     Array.from(

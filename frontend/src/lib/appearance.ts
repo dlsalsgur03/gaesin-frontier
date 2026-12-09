@@ -21,17 +21,24 @@ export const fontSizes = [
   { value: "medium", label: "보통" },
   { value: "large", label: "크게" },
 ] as const;
+export const weekStarts = [
+  { value: "sunday", label: "일요일" },
+  { value: "monday", label: "월요일" },
+] as const;
 
 export type Appearance = {
   accentColor: (typeof accentColors)[number]["value"];
   colorMode: (typeof colorModes)[number]["value"];
   fontSize: (typeof fontSizes)[number]["value"];
+  /** 캘린더 한 주의 첫 요일. 화면 속성이 아니라 캘린더가 직접 읽는다. */
+  weekStart: (typeof weekStarts)[number]["value"];
 };
 
 export const defaultAppearance: Appearance = {
   accentColor: "blue",
   colorMode: "system",
   fontSize: "medium",
+  weekStart: "sunday",
 };
 
 export const APPEARANCE_STORAGE_KEY = "moa-appearance";

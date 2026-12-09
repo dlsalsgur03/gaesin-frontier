@@ -1,6 +1,11 @@
 import { Transform } from 'class-transformer';
 import { IsIn, IsString, Length } from 'class-validator';
-import { ACCENT_COLORS, COLOR_MODES, FONT_SIZES } from './user-settings';
+import {
+  ACCENT_COLORS,
+  COLOR_MODES,
+  FONT_SIZES,
+  WEEK_STARTS,
+} from './user-settings';
 
 export class UpdateProfileDto {
   @Transform(({ value }: { value: unknown }) =>
@@ -25,6 +30,11 @@ export class UpdateSettingsDto {
     message: '글자 크기는 small, medium, large 중 하나입니다.',
   })
   fontSize!: (typeof FONT_SIZES)[number];
+
+  @IsIn(WEEK_STARTS, {
+    message: '주 시작 요일은 sunday, monday 중 하나입니다.',
+  })
+  weekStart!: (typeof WEEK_STARTS)[number];
 }
 
 export class DeleteAccountDto {

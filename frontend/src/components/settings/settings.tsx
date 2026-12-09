@@ -9,6 +9,7 @@ import {
   colorModes,
   fontSizes,
   resetAppearance,
+  weekStarts,
   type Appearance,
 } from "@/lib/appearance";
 import { disconnectRealtime } from "@/lib/realtime";
@@ -139,6 +140,15 @@ function AppearanceSection({ user, onUserChange }: SettingsProps) {
           value={settings.fontSize}
           disabled={saving}
           onChange={(fontSize) => change({ fontSize })}
+        />
+
+        <OptionGroup
+          label="캘린더 주 시작 요일"
+          name="weekStart"
+          options={weekStarts}
+          value={settings.weekStart}
+          disabled={saving}
+          onChange={(weekStart) => change({ weekStart })}
         />
 
         {error && (

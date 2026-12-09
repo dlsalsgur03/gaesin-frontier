@@ -43,6 +43,7 @@ export class UsersController {
       accentColor: dto.accentColor,
       colorMode: dto.colorMode,
       fontSize: dto.fontSize,
+      weekStart: dto.weekStart,
     });
   }
 

@@ -8,16 +8,17 @@
 - `DELETE /users/me`: 회원 탈퇴 (200, `{ message }`). 본문 `{ password }`. 성공하면 로그인 쿠키를 지운다.
 
 ```json
-{ "accentColor": "blue", "colorMode": "system", "fontSize": "medium" }
+{ "accentColor": "blue", "colorMode": "system", "fontSize": "medium", "weekStart": "sunday" }
 ```
 
-| 필드 | 값 | 기본값 |
-| --- | --- | --- |
-| `accentColor` | `blue`, `violet`, `green`, `orange`, `pink`, `teal` | `blue` |
-| `colorMode` | `light`, `dark`, `system`(운영체제 설정을 따름) | `system` |
-| `fontSize` | `small`, `medium`, `large` | `medium` |
+| 필드          | 값                                                  | 기본값   |
+| ------------- | --------------------------------------------------- | -------- |
+| `accentColor` | `blue`, `violet`, `green`, `orange`, `pink`, `teal` | `blue`   |
+| `colorMode`   | `light`, `dark`, `system`(운영체제 설정을 따름)     | `system` |
+| `fontSize`    | `small`, `medium`, `large`                          | `medium` |
+| `weekStart`   | `sunday`, `monday`(캘린더 한 주의 첫 요일)          | `sunday` |
 
-세 값을 모두 보내야 하며 다른 값은 400이다. 허용 값은 `user-settings.ts`, 프론트 `lib/appearance.ts`와 같다.
+네 값을 모두 보내야 하며 다른 값은 400이다. 허용 값은 `user-settings.ts`, 프론트 `lib/appearance.ts`와 같다.
 설정·닉네임을 바꾸면 본인의 모든 연결에 `account:changed`를, 닉네임은 소속 팀마다 `team:changed`(`team`·`assignments`·`files`)도 보낸다.
 
 ## 회원 탈퇴

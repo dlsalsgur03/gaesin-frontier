@@ -8,6 +8,7 @@ import {
   getMonthWeeks,
   moveMonth,
   startOfMonth,
+  type WeekStartDay,
 } from "@/lib/calendar/dates";
 import type { CalendarAssignment, CalendarTask } from "@/lib/calendar/types";
 import type { Schedule } from "@/lib/schedules";
@@ -31,6 +32,7 @@ export default function MonthCalendar({
   schedules,
   tasks,
   month,
+  weekStart,
   onMonthChange,
   isLoading,
   error,
@@ -40,6 +42,7 @@ export default function MonthCalendar({
   schedules: readonly Schedule[];
   tasks: readonly CalendarTask[];
   month: Date;
+  weekStart: WeekStartDay;
   onMonthChange: (month: Date) => void;
   isLoading: boolean;
   error: string;
@@ -67,7 +70,12 @@ export default function MonthCalendar({
   const [taskError, setTaskError] = useState("");
   const monthLabel = `${month.getFullYear()}년 ${month.getMonth() + 1}월`;
   const todayKey = dateKey(today);
-  const weeks = getMonthWeeks(month);
+  const weeks = getMonthWeeks(month, weekStart);
+  // 요일 머리글도 주 시작 요일부터 돌려 세운다. 값은 Date.getDay()(일요일 0).
+  const weekdayOrder = Array.from(
+    { length: 7 },
+    (_, index) => (index + weekStart) % 7,
+  );
   const firstDate = dateKey(weeks[0][0]);
   const lastDate = dateKey(weeks[5][6]);
   const visibleAssignments = assignments.filter(
@@ -361,12 +369,12 @@ export default function MonthCalendar({
             aria-hidden="true"
             className="grid grid-cols-7 border-y border-zinc-200 bg-zinc-50"
           >
-            {weekdays.map((day, index) => (
+            {weekdayOrder.map((day) => (
               <div
                 key={day}
-                className={`px-1 py-3 text-center text-xs font-semibold sm:px-3 sm:text-sm ${index === 0 ? "text-red-500" : index === 6 ? "text-blue-600" : "text-zinc-500"}`}
+                className={`px-1 py-3 text-center text-xs font-semibold sm:px-3 sm:text-sm ${day === 0 ? "text-red-500" : day === 6 ? "text-blue-600" : "text-zinc-500"}`}
               >
-                {day}
+                {weekdays[day]}
               </div>
             ))}
           </div>

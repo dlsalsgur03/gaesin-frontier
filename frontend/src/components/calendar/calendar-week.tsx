@@ -87,15 +87,17 @@ export default function CalendarWeek({
         ))}
       </div>
       <div className="relative grid grid-cols-7">
-        {dates.map((date, index) => {
+        {dates.map((date) => {
           const key = dateKey(date);
+          // 주 시작 요일 설정에 따라 열 위치가 바뀌므로 색과 요일 이름은 실제 요일로 정한다.
+          const weekday = date.getDay();
           const isToday = key === todayKey;
           const isCurrentMonth = date.getMonth() === month.getMonth();
           const dateColor = !isCurrentMonth
             ? "text-zinc-400"
-            : index === 0
+            : weekday === 0
               ? "text-red-500"
-              : index === 6
+              : weekday === 6
                 ? "text-blue-600"
                 : "text-zinc-700";
 
@@ -104,7 +106,7 @@ export default function CalendarWeek({
               <time
                 dateTime={key}
                 aria-current={isToday ? "date" : undefined}
-                aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][index]}요일${isToday ? ", 오늘" : ""}`}
+                aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][weekday]}요일${isToday ? ", 오늘" : ""}`}
                 className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums sm:h-8 sm:w-8 sm:text-sm ${isToday ? "bg-accent-600 font-bold text-white" : `font-medium ${dateColor}`}`}
               >
                 {date.getDate()}

@@ -104,6 +104,7 @@ export class UsersService {
           accentColor: 'blue',
           colorMode: 'system',
           fontSize: 'medium',
+          weekStart: 'sunday',
           deletedAt: new Date(),
         },
       });

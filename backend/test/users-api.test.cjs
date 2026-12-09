@@ -224,31 +224,32 @@ test('설정 기본값을 /auth/me로 주고, 설정을 바꾸면 내 모든 연
     accentColor: 'blue',
     colorMode: 'system',
     fontSize: 'medium',
+    weekStart: 'sunday',
   });
 
+  const valid = {
+    accentColor: 'teal',
+    colorMode: 'dark',
+    fontSize: 'large',
+    weekStart: 'monday',
+  };
   for (const body of [
-    { accentColor: 'red', colorMode: 'dark', fontSize: 'large' },
-    { accentColor: 'teal', colorMode: 'night', fontSize: 'large' },
-    { accentColor: 'teal', colorMode: 'dark', fontSize: 'huge' },
-    { accentColor: 'teal', colorMode: 'dark' },
-    { accentColor: 'teal', colorMode: 'dark', fontSize: 'large', x: 1 },
+    { ...valid, accentColor: 'red' },
+    { ...valid, colorMode: 'night' },
+    { ...valid, fontSize: 'huge' },
+    { ...valid, weekStart: 'tuesday' },
+    { ...valid, weekStart: undefined },
+    { ...valid, x: 1 },
   ])
     await as('owner').put('/users/me/settings').send(body).expect(400);
-  await request(server)
-    .put('/users/me/settings')
-    .send({ accentColor: 'teal', colorMode: 'dark', fontSize: 'large' })
-    .expect(401);
+  await request(server).put('/users/me/settings').send(valid).expect(401);
 
   const tab = await connect({ cookie: cookies.owner });
   const other = await connect({ cookie: cookies.member });
   await settle();
   const event = nextEvent(tab, 'account:changed');
   const silent = noEvent(other, 'account:changed');
-  const settings = {
-    accentColor: 'teal',
-    colorMode: 'dark',
-    fontSize: 'large',
-  };
+  const settings = valid;
   const saved = await as('owner')
     .put('/users/me/settings')
     .send(settings)

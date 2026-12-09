@@ -3,13 +3,19 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, apiRequest } from "@/lib/api";
-import { dateKey, getMonthWeeks, startOfMonth } from "@/lib/calendar/dates";
+import {
+  dateKey,
+  getMonthWeeks,
+  startOfMonth,
+  type WeekStartDay,
+} from "@/lib/calendar/dates";
 import type { CalendarAssignment, CalendarTask } from "@/lib/calendar/types";
 import { useRealtimeEvent, useTeamChanged } from "@/lib/realtime";
 import type { Schedule } from "@/lib/schedules";
 import MonthCalendar from "./month-calendar";
 
-export default function Calendar() {
+/** weekStart: 한 주의 첫 요일(설정의 주 시작 요일). 바뀌면 보이는 기간이 달라져 다시 불러온다. */
+export default function Calendar({ weekStart }: { weekStart: WeekStartDay }) {
   const router = useRouter();
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [revision, setRevision] = useState(0);
@@ -22,7 +28,7 @@ export default function Calendar() {
     tasks: CalendarTask[];
     error: string;
   } | null>(null);
-  const weeks = getMonthWeeks(month);
+  const weeks = getMonthWeeks(month, weekStart);
   const from = dateKey(weeks[0][0]);
   const to = dateKey(weeks[5][6]);
   const requestKey = `${from}:${to}:${revision}`;
@@ -111,6 +117,7 @@ export default function Calendar() {
   return (
     <MonthCalendar
       month={month}
+      weekStart={weekStart}
       onMonthChange={setMonth}
       assignments={current?.assignments ?? []}
       schedules={current?.schedules ?? []}

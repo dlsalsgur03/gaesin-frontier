@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Calendar from "./calendar/calendar";
+import { weekStartDay } from "@/lib/calendar/dates";
 import PersonalAssignments from "./assignments/personal-assignments";
 import Settings from "./settings/settings";
 import Teams from "./teams/teams";
@@ -79,7 +80,7 @@ export default function WorkspaceTabs({
         >
           {active === tab.id &&
             (tab.id === "calendar" ? (
-              <Calendar />
+              <Calendar weekStart={weekStartDay(user.settings.weekStart)} />
             ) : tab.id === "personal" ? (
               <PersonalAssignments />
             ) : tab.id === "teams" ? (
