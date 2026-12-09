@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 개신프론티어 Docker 이미지를 빌드한다. 처음 한 번, 그리고 코드를 바꾼 뒤에 실행한다.
+# 모아 Docker 이미지를 빌드한다. 처음 한 번, 그리고 코드를 바꾼 뒤에 실행한다.
 #   bash build_image.sh
 set -euo pipefail
 cd "$(dirname "$0")"

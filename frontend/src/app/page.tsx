@@ -81,7 +81,7 @@ export default function Home() {
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">개신프론티어</h1>
+            <h1 className="text-2xl font-bold tracking-tight">모아</h1>
             {user && (
               <p className="mt-2 break-words text-sm text-zinc-500">
                 <strong className="text-zinc-700">{user.nickname}</strong>님,

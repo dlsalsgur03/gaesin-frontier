@@ -45,7 +45,7 @@ API의 날짜와 DB `DateTime` 필드는 UTC 기준으로 해석한다. 날짜 �
       "dueDate": "2026-09-21",
       "status": "DONE",
       "teamId": "3",
-      "teamName": "개신프론티어"
+      "teamName": "캡스톤 1팀"
     }
   ]
 }
@@ -76,7 +76,7 @@ ID는 BigInt를 문자열로 변환한다. 개인·팀 과제의 ID가 같을 �
       "teamAssignmentId": "4",
       "teamAssignmentTitle": "발표 준비",
       "teamId": "3",
-      "teamName": "개신프론티어"
+      "teamName": "캡스톤 1팀"
     }
   ]
 }

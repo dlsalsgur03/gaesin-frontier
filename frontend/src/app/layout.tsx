@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "개신프론티어",
+  title: "모아",
   description: "개인 과제와 팀 활동을 관리하는 공간",
 };
 
