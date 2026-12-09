@@ -10,7 +10,7 @@ type AuthFormProps = {
   mode: "login" | "signup";
 };
 
-const inputClass = 
+const inputClass =
   "mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 " +
   "text-zinc-900 outline-none focus:border-blue-600 focus:ring-2 " +
   "focus:ring-blue-100 disabled:bg-zinc-100";
@@ -69,9 +69,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       .toLowerCase();
     const password = String(formData.get("password") ?? "");
     const nickname = String(formData.get("nickname") ?? "").trim();
-    const passwordConfirm = String(
-      formData.get("passwordConfirm") ?? "",
-    );
+    const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
 
     if (isSignup && nickname.length < 2) {
       setError("닉네임은 앞뒤 공백을 제외하고 2자 이상 입력해주세요.");
@@ -89,9 +87,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       await apiRequest<{ message: string }>(`/auth/${mode}`, {
         method: "POST",
         body: JSON.stringify(
-          isSignup
-            ? { email, password, nickname }
-            : { email, password },
+          isSignup ? { email, password, nickname } : { email, password },
         ),
       });
 
@@ -124,9 +120,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="flex flex-1 items-center justify-center bg-zinc-50 px-6 py-12 text-zinc-900">
       <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <p className="mb-2 text-sm font-semibold text-blue-600">
-          개신프론티어
-        </p>
+        <p className="mb-2 text-sm font-semibold text-blue-600">모아</p>
 
         <h1 className="text-2xl font-bold">
           {isSignup ? "회원가입" : "로그인"}
@@ -190,9 +184,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 <input
                   name="password"
                   type="password"
-                  autoComplete={
-                    isSignup ? "new-password" : "current-password"
-                  }
+                  autoComplete={isSignup ? "new-password" : "current-password"}
                   placeholder="8~128자"
                   required
                   minLength={8}
@@ -230,11 +222,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 disabled={isSubmitting}
                 className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSubmitting
-                  ? "처리 중..."
-                  : isSignup
-                    ? "회원가입"
-                    : "로그인"}
+                {isSubmitting ? "처리 중..." : isSignup ? "회원가입" : "로그인"}
               </button>
             </form>
 

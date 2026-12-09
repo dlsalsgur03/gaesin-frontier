@@ -283,14 +283,6 @@ export default function MonthCalendar({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-600">
-          <button
-            type="button"
-            onClick={onReload}
-            disabled={isLoading}
-            className={`${buttonClass} disabled:cursor-wait disabled:opacity-50`}
-          >
-            새로고침
-          </button>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 실행 중인 개신프론티어 서버를 종료한다. 데이터(DB, 업로드 파일)는 남는다.
+# 실행 중인 모아 서버를 종료한다. 데이터(DB, 업로드 파일)는 남는다.
 #   bash stop_server.sh            # 종료
 #   bash stop_server.sh --reset    # 종료하고 데이터까지 모두 삭제
 set -euo pipefail

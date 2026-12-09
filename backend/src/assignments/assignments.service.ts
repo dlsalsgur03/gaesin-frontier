@@ -1,13 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { parseId } from '../common/parse-id';
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { AssignmentDto, toAssignmentData } from './assignment.dto';
 import type { Assignment } from '../generated/prisma/client';
 import { removeStoredFiles } from '../files/file-storage';
 
 @Injectable()
 export class AssignmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeGateway,
+  ) {}
 
   private where(userId: string, id: string) {
     return {
@@ -47,6 +51,7 @@ export class AssignmentsService {
     const task = await this.prisma.assignment.create({
       data: { ...toAssignmentData(dto), userId: BigInt(userId) },
     });
+    this.realtime.assignmentsChanged(userId);
     return { assignment: this.serialize(task) };
   }
 
@@ -56,6 +61,7 @@ export class AssignmentsService {
       data: toAssignmentData(dto),
     });
     if (!tasks[0]) throw new NotFoundException('과제를 찾을 수 없습니다.');
+    this.realtime.assignmentsChanged(userId);
     return { assignment: this.serialize(tasks[0]) };
   }
 
@@ -75,6 +81,7 @@ export class AssignmentsService {
         throw new NotFoundException('과제를 찾을 수 없습니다.');
       return files.map((file) => file.fileUrl);
     });
+    this.realtime.assignmentsChanged(userId);
     await removeStoredFiles(keys);
     return { message: '과제를 삭제했습니다.' };
   }

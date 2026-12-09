@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, apiRequest } from "@/lib/api";
 import { dateKey } from "@/lib/calendar/dates";
+import { useAssignmentsChanged } from "@/lib/realtime";
 import AssignmentEditorDialog from "../calendar/assignment-editor-dialog";
 
 type Assignment = {
@@ -31,6 +32,8 @@ const buttonClass =
 export default function PersonalAssignments() {
   const router = useRouter();
   const [revision, setRevision] = useState(0);
+  /** 다른 탭·기기의 변경을 반영하는 조용한 재조회. 지금 목록을 보인 채로 다시 불러온다. */
+  const [quiet, setQuiet] = useState(0);
   const [filter, setFilter] =
     useState<(typeof filters)[number]["value"]>("all");
   const [editor, setEditor] = useState<{ id?: string } | null>(null);
@@ -57,23 +60,30 @@ export default function PersonalAssignments() {
           setResult({ revision, assignments: data.assignments, error: "" });
       })
       .catch((error: unknown) => {
-        if (!active) return;
+        if (!active || controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 401)
           router.replace("/login");
-        setResult({
-          revision,
-          assignments: [],
-          error:
-            error instanceof Error
-              ? error.message
-              : "과제를 불러오지 못했습니다.",
-        });
+        // 조용한 재조회가 실패하면 지금 목록을 그대로 둔다.
+        setResult((previous) =>
+          previous?.revision === revision && !previous.error
+            ? previous
+            : {
+                revision,
+                assignments: [],
+                error:
+                  error instanceof Error
+                    ? error.message
+                    : "과제를 불러오지 못했습니다.",
+              },
+        );
       });
     return () => {
       active = false;
       controller.abort();
     };
-  }, [revision, router]);
+  }, [revision, quiet, router]);
+
+  useAssignmentsChanged(() => setQuiet((value) => value + 1));
 
   return (
     <section
@@ -116,14 +126,6 @@ export default function PersonalAssignments() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className={buttonClass}
-            disabled={!current}
-            onClick={() => setRevision((value) => value + 1)}
-          >
-            새로고침
-          </button>
         </div>
         {notice && (
           <p role="status" className="text-sm text-blue-700">

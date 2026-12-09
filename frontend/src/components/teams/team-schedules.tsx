@@ -131,14 +131,6 @@ export default function TeamSchedules({
         <div className="flex gap-2">
           <button
             type="button"
-            className={buttonClass}
-            disabled={!current}
-            onClick={() => setRevision((value) => value + 1)}
-          >
-            새로고침
-          </button>
-          <button
-            type="button"
             className={`${buttonClass} border-blue-600 bg-blue-600 text-white`}
             onClick={() => {
               setNotice("");

@@ -25,6 +25,7 @@ const {
   TeamAssignmentsModule,
 } = require('../dist/team-assignments/team-assignments.module');
 const { FilesModule } = require('../dist/files/files.module');
+const { AssignmentsModule } = require('../dist/assignments/assignments.module');
 const { PrismaService } = require('../dist/prisma/prisma.service');
 const { PrismaClient } = require('../dist/generated/prisma/client');
 
@@ -116,7 +117,13 @@ before(async () => {
   });
 
   const moduleRef = await Test.createTestingModule({
-    imports: [ChatModule, TeamsModule, TeamAssignmentsModule, FilesModule],
+    imports: [
+      ChatModule,
+      TeamsModule,
+      TeamAssignmentsModule,
+      FilesModule,
+      AssignmentsModule,
+    ],
   })
     .overrideProvider(PrismaService)
     .useValue(prisma)
@@ -135,7 +142,8 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${server.address().port}`;
   jwt = moduleRef.get(JwtService);
   for (const [key, user] of Object.entries(users))
-    cookies[key] = `__Host-access_token=${jwt.sign({ sub: user.id.toString() })}`;
+    cookies[key] =
+      `__Host-access_token=${jwt.sign({ sub: user.id.toString() })}`;
 });
 
 after(async () => {
@@ -465,6 +473,68 @@ test('팀 데이터가 바뀌면 팀원에게 team:changed로 범위를 알린�
   await silent;
   member.disconnect();
   outsider.disconnect();
+});
+
+test('팀을 만들면 만든 사람의 다른 연결에도 team:changed를 보낸다', async () => {
+  const tab = await connect({ cookie: cookies.owner });
+  const member = await connect({ cookie: cookies.member });
+  await settle();
+  const silent = noEvent(member, 'team:changed', 500);
+  const changed = nextEvent(tab, 'team:changed');
+  const { body } = await as('owner')
+    .post('/teams')
+    .send({ name: '새로 만든 팀' })
+    .expect(201);
+  assert.deepEqual(await changed, { teamId: body.team.id, scopes: ['team'] });
+  await silent;
+  await as('owner').delete(`/teams/${body.team.id}`).expect(200);
+  tab.disconnect();
+  member.disconnect();
+});
+
+test('개인 과제가 바뀌면 본인의 모든 연결에만 assignments:changed를 보낸다', async () => {
+  const tab1 = await connect({ cookie: cookies.owner });
+  const tab2 = await connect({ cookie: cookies.owner });
+  const member = await connect({ cookie: cookies.member });
+  await settle();
+  const silent = noEvent(member, 'assignments:changed', 1500);
+  const expectChange = async (run) => {
+    const changed = [
+      nextEvent(tab1, 'assignments:changed'),
+      nextEvent(tab2, 'assignments:changed'),
+    ];
+    const result = await run();
+    assert.deepEqual(await Promise.all(changed), [{}, {}]);
+    return result;
+  };
+  const body = {
+    title: '개인 보고서',
+    startDate: '2026-11-10',
+    dueDate: '2026-11-12',
+    status: 'TODO',
+  };
+
+  const { body: created } = await expectChange(() =>
+    as('owner').post('/assignments').send(body).expect(201),
+  );
+  const id = created.assignment.id;
+  await expectChange(() =>
+    as('owner')
+      .put(`/assignments/${id}`)
+      .send({ ...body, status: 'DONE' })
+      .expect(200),
+  );
+  await expectChange(() =>
+    as('owner').delete(`/assignments/${id}`).expect(200),
+  );
+  // 없는 과제 수정은 404이며 알리지 않는다.
+  const quiet = noEvent(tab1, 'assignments:changed', 300);
+  await as('owner').put(`/assignments/${id}`).send(body).expect(404);
+  await quiet;
+  await silent;
+  tab1.disconnect();
+  tab2.disconnect();
+  member.disconnect();
 });
 
 test('탈퇴·내보내기 후에는 알림을 받고 더 이상 메시지를 받지 않는다', async () => {

@@ -253,14 +253,6 @@ export default function TeamDetailPanel({
             내 역할: {roleLabel[team.myRole]} · 멤버 {team.members.length}명
           </p>
         </div>
-        <button
-          type="button"
-          className={buttonClass}
-          disabled={busy}
-          onClick={() => setRevision((value) => value + 1)}
-        >
-          새로고침
-        </button>
       </div>
 
       <nav

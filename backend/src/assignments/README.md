@@ -9,6 +9,8 @@
 - `PUT /assignments/:id`: 전체 수정 및 완료 상태 변경 (200)
 - `DELETE /assignments/:id`: 삭제 (200). 첨부파일 기록과 실제 파일도 함께 지운다(`../files/README.md`).
 
+등록·수정·삭제가 성공하면 본인의 모든 소켓 연결(`user:{id}`)에 `assignments:changed`(`{}`)를 보낸다(`../realtime/README.md`).
+
 등록·수정 본문:
 
 ```json
@@ -36,4 +38,5 @@ AssignmentStatus enum에 IN_PROGRESS를 추가하는 마이그레이션이 필�
 
 개인 과제 탭은 전체 목록을 조회하고 전체/등록/진행 중/완료 필터를 화면에서 적용한다.
 목록에서 기존 편집 창으로 등록·수정·삭제할 수 있으며 저장 후 목록을 재조회한다.
-탭 전환 시 해당 화면을 새로 조회하므로 캘린더와 목록의 변경 내용이 동기화된다.
+탭 전환 시 해당 화면을 새로 조회하고, 다른 탭·기기의 변경은 `assignments:changed`를 받아 지금 목록을 보인 채 다시 불러온다.
+이 알림은 `npm run test:chat`에서 검사한다.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 개신프론티어 서버(DB · 백엔드 · 프론트엔드)를 백그라운드로 실행한다.
+# 모아 서버(DB · 백엔드 · 프론트엔드)를 백그라운드로 실행한다.
 #   bash start_server.sh
 # 종료: bash stop_server.sh
 set -euo pipefail

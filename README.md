@@ -1,4 +1,4 @@
-# 개신프론티어
+# 모아 (Moa)
 
 개인·팀 과제, 일정, 파일 공유, 실시간 채팅을 지원하는 협업 웹 서비스.
 
@@ -18,7 +18,7 @@
 
 ```sh
 git clone <fork한 저장소 주소>
-cd gaesin-frontier
+cd <저장소 폴더>
 bash build_image.sh     # 이미지 빌드 (처음 한 번, 코드를 바꾼 뒤에도)
 bash start_server.sh    # 서버 실행 → http://localhost:3000
 ```
