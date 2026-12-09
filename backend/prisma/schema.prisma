@@ -53,19 +53,21 @@ enum TeamRole {
 }
 
 model User {
-  id           BigInt    @id @default(autoincrement())
-  email        String    @unique @db.VarChar(255)
-  passwordHash String    @map("password_hash") @db.VarChar(255)
-  nickname     String    @db.VarChar(50)
+  id                BigInt    @id @default(autoincrement())
+  email             String    @unique @db.VarChar(255)
+  passwordHash      String    @map("password_hash") @db.VarChar(255)
+  nickname          String    @db.VarChar(50)
   /// 화면 설정. 허용 값은 src/users/user-settings.ts에서 검사한다.
-  accentColor  String    @default("blue") @map("accent_color") @db.VarChar(20)
-  colorMode    String    @default("system") @map("color_mode") @db.VarChar(10)
-  fontSize     String    @default("medium") @map("font_size") @db.VarChar(10)
-  weekStart    String    @default("sunday") @map("week_start") @db.VarChar(10)
+  accentColor       String    @default("blue") @map("accent_color") @db.VarChar(20)
+  colorMode         String    @default("system") @map("color_mode") @db.VarChar(10)
+  fontSize          String    @default("medium") @map("font_size") @db.VarChar(10)
+  weekStart         String    @default("sunday") @map("week_start") @db.VarChar(10)
   /// 회원 탈퇴 시각. 탈퇴하면 이메일·닉네임을 익명으로 바꾸고 로그인·인증을 막는다.
-  deletedAt    DateTime? @map("deleted_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+  /// 비밀번호를 바꾼 시각(초 단위로 자름). 이보다 먼저 발급된 로그인 토큰은 받지 않는다.
+  passwordChangedAt DateTime? @map("password_changed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   assignments  Assignment[]
   teams        Team[]

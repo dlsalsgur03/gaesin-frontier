@@ -26,7 +26,7 @@ type SettingsProps = {
   onUserChange: (user: User) => void;
 };
 
-/** 화면(모드·강조색·글자 크기), 프로필(닉네임), 회원 탈퇴. */
+/** 화면(모드·강조색·글자 크기·주 시작 요일), 프로필(닉네임), 비밀번호 변경, 회원 탈퇴. */
 export default function Settings({ user, onUserChange }: SettingsProps) {
   return (
     <div className="space-y-5">
@@ -37,6 +37,7 @@ export default function Settings({ user, onUserChange }: SettingsProps) {
         user={user}
         onUserChange={onUserChange}
       />
+      <PasswordSection />
       <DeleteAccountSection />
     </div>
   );
@@ -281,6 +282,108 @@ function ProfileSection({ user, onUserChange }: SettingsProps) {
           className={`${buttonClass} bg-accent-600 text-white`}
         >
           {saving ? "저장 중..." : "닉네임 저장"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+/** 비밀번호를 바꾸면 다른 기기는 로그아웃되고, 이 브라우저는 새 쿠키로 로그인을 유지한다. */
+function PasswordSection() {
+  const router = useRouter();
+  const [form, setForm] = useState({ current: "", next: "", confirm: "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const update = (field: keyof typeof form) => (value: string) =>
+    setForm((previous) => ({ ...previous, [field]: value }));
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    setError("");
+    setNotice("");
+    if (form.next.length < 8 || form.next.length > 128) {
+      setError("새 비밀번호는 8~128자로 입력해주세요.");
+      return;
+    }
+    if (form.next !== form.confirm) {
+      setError("새 비밀번호 확인이 일치하지 않습니다.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiRequest<{ message: string }>("/users/me/password", {
+        method: "PUT",
+        body: JSON.stringify({
+          currentPassword: form.current,
+          newPassword: form.next,
+        }),
+      });
+      setForm({ current: "", next: "", confirm: "" });
+      setNotice(
+        "비밀번호를 바꿨습니다. 다른 기기에서는 새 비밀번호로 다시 로그인해야 합니다.",
+      );
+    } catch (error: unknown) {
+      if (error instanceof ApiError && error.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      setError(errorMessage(error, "비밀번호를 바꾸지 못했습니다."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const fields = [
+    ["current", "현재 비밀번호", "current-password"],
+    ["next", "새 비밀번호", "new-password"],
+    ["confirm", "새 비밀번호 확인", "new-password"],
+  ] as const;
+
+  return (
+    <section aria-labelledby="password-title" className={sectionClass}>
+      <div className="border-b border-zinc-200 p-5 sm:p-7">
+        <h2 id="password-title" className="text-xl font-bold">
+          비밀번호 변경
+        </h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          바꾸면 이 브라우저를 제외한 다른 기기에서 로그아웃됩니다.
+        </p>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-3 p-5 sm:p-7">
+        {fields.map(([field, label, autoComplete]) => (
+          <label key={field} className="block max-w-md text-sm font-medium">
+            {label}
+            <input
+              type="password"
+              value={form[field]}
+              onChange={(event) => update(field)(event.target.value)}
+              autoComplete={autoComplete}
+              maxLength={128}
+              required
+              disabled={saving}
+              className={inputClass}
+            />
+          </label>
+        ))}
+        <p className="text-xs text-zinc-500">새 비밀번호는 8~128자입니다.</p>
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="text-sm text-accent-700">
+            {notice}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={saving || !form.current || !form.next || !form.confirm}
+          className={`${buttonClass} bg-accent-600 text-white`}
+        >
+          {saving ? "변경 중..." : "비밀번호 변경"}
         </button>
       </form>
     </section>

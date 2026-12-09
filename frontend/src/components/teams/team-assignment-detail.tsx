@@ -12,6 +12,7 @@ import {
 import { dateKey } from "@/lib/calendar/dates";
 import type { TeamAssignment, TeamMember, TeamTask } from "@/lib/teams";
 import AssignmentEditorDialog from "../calendar/assignment-editor-dialog";
+import DueBadge from "../due-badge";
 import TaskDialog from "./task-dialog";
 import FilePanel from "../files/file-panel";
 import { useTeamChanged } from "@/lib/realtime";
@@ -204,10 +205,13 @@ export default function TeamAssignmentDetail({
           <h3 className="min-w-0 break-words text-lg font-bold">
             {assignment.title}
           </h3>
-          <span
-            className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold ${statusClass[assignment.status]}`}
-          >
-            {statusLabel[assignment.status]}
+          <span className="flex shrink-0 gap-1.5">
+            <DueBadge dueDate={assignment.dueDate} status={assignment.status} />
+            <span
+              className={`rounded-md px-2 py-1 text-xs font-semibold ${statusClass[assignment.status]}`}
+            >
+              {statusLabel[assignment.status]}
+            </span>
           </span>
         </div>
         <p className="text-sm tabular-nums text-zinc-500">
@@ -270,10 +274,13 @@ export default function TeamAssignmentDetail({
                   >
                     {task.title}
                   </p>
-                  <p className="mt-1 text-sm text-zinc-500">
-                    {task.assigneeNickname ?? "미배정"}
-                    {" · "}
-                    {task.dueDate ? `${task.dueDate} 마감` : "마감일 없음"}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500">
+                    <span>
+                      {task.assigneeNickname ?? "미배정"}
+                      {" · "}
+                      {task.dueDate ? `${task.dueDate} 마감` : "마감일 없음"}
+                    </span>
+                    <DueBadge dueDate={task.dueDate} status={task.status} />
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

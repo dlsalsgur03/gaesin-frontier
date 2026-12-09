@@ -42,3 +42,13 @@ export class DeleteAccountDto {
   @Length(1, 128, { message: '비밀번호를 입력해주세요.' })
   password!: string;
 }
+
+export class ChangePasswordDto {
+  @IsString({ message: '현재 비밀번호를 입력해주세요.' })
+  @Length(1, 128, { message: '현재 비밀번호를 입력해주세요.' })
+  currentPassword!: string;
+
+  @IsString()
+  @Length(8, 128, { message: '새 비밀번호는 8~128자로 입력해주세요.' })
+  newPassword!: string;
+}

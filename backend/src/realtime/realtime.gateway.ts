@@ -9,6 +9,7 @@ import {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import { readAccessToken, verifyAccessToken } from '../auth/access-token';
+import { isActiveSession } from '../auth/session';
 import { isAllowedOrigin } from '../common/cors-origins';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -76,15 +77,13 @@ export class RealtimeGateway
       );
       verifyAccessToken(this.jwtService, token)
         .then(async (verified) => {
-          // 탈퇴한 계정의 남은 토큰으로는 연결하지 못한다.
+          // 탈퇴했거나 비밀번호를 바꾼 계정의 이전 토큰으로는 연결하지 못한다.
           const active =
             verified &&
-            (await this.prisma.user.count({
-              where: { id: BigInt(verified.userId), deletedAt: null },
-            }));
+            (await isActiveSession(this.prisma, verified.userId, verified.iat));
           if (!verified || !active)
             return next(rejection('UNAUTHENTICATED', '로그인이 필요합니다.'));
-          socket.data = verified;
+          socket.data = { userId: verified.userId, exp: verified.exp };
           next();
         })
         .catch(next);

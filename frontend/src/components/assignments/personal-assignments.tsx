@@ -13,6 +13,9 @@ import { ApiError, apiRequest } from "@/lib/api";
 import { dateKey } from "@/lib/calendar/dates";
 import { useAssignmentsChanged } from "@/lib/realtime";
 import AssignmentEditorDialog from "../calendar/assignment-editor-dialog";
+import DueBadge from "../due-badge";
+import SearchField from "../search-field";
+import { matchesSearch } from "@/lib/search";
 
 type Assignment = {
   id: string;
@@ -36,6 +39,7 @@ export default function PersonalAssignments() {
   const [quiet, setQuiet] = useState(0);
   const [filter, setFilter] =
     useState<(typeof filters)[number]["value"]>("all");
+  const [query, setQuery] = useState("");
   const [editor, setEditor] = useState<{ id?: string } | null>(null);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<{
@@ -46,7 +50,9 @@ export default function PersonalAssignments() {
   const current = result?.revision === revision ? result : null;
   const assignments = current?.assignments ?? [];
   const visible = assignments.filter(
-    (task) => filter === "all" || task.status === filter,
+    (task) =>
+      (filter === "all" || task.status === filter) &&
+      matchesSearch(query, task.title, task.description),
   );
 
   useEffect(() => {
@@ -126,6 +132,12 @@ export default function PersonalAssignments() {
               </button>
             ))}
           </div>
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            label="개인 과제 검색"
+            placeholder="제목·설명 검색"
+          />
         </div>
         {notice && (
           <p role="status" className="text-sm text-accent-700">
@@ -160,7 +172,9 @@ export default function PersonalAssignments() {
               <p className="rounded-xl bg-zinc-50 px-4 py-12 text-center text-zinc-500">
                 {assignments.length === 0
                   ? "아직 개인 과제가 없습니다. 첫 과제를 등록해보세요."
-                  : "선택한 상태의 과제가 없습니다."}
+                  : query.trim()
+                    ? "검색 결과가 없습니다."
+                    : "선택한 상태의 과제가 없습니다."}
               </p>
             ) : (
               <ul className="divide-y divide-zinc-100">
@@ -186,10 +200,13 @@ export default function PersonalAssignments() {
                           {task.dueDate || "마감일 미정"}
                         </p>
                       </div>
-                      <span
-                        className={`shrink-0 self-start rounded-md px-2 py-1 text-xs font-semibold ${statusClass[task.status]}`}
-                      >
-                        {statusLabel[task.status]}
+                      <span className="flex shrink-0 gap-1.5 self-start">
+                        <DueBadge dueDate={task.dueDate} status={task.status} />
+                        <span
+                          className={`rounded-md px-2 py-1 text-xs font-semibold ${statusClass[task.status]}`}
+                        >
+                          {statusLabel[task.status]}
+                        </span>
                       </span>
                     </button>
                   </li>

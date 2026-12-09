@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { readAccessToken, verifyAccessToken } from './access-token';
+import { isActiveSession } from './session';
 
 export interface AuthenticatedRequest extends Request {
   userId: string;
@@ -39,11 +40,9 @@ export class JwtAuthGuard implements CanActivate {
       );
     }
 
-    // 탈퇴한 계정은 토큰이 남아 있어도(다른 탭·기기, 최대 1시간) 받지 않는다.
-    const active = await this.prisma.user.count({
-      where: { id: BigInt(verified.userId), deletedAt: null },
-    });
-    if (!active) throw new UnauthorizedException('로그인이 필요합니다.');
+    // 탈퇴했거나 비밀번호를 바꾼 계정의 이전 토큰(다른 탭·기기, 최대 1시간)은 받지 않는다.
+    if (!(await isActiveSession(this.prisma, verified.userId, verified.iat)))
+      throw new UnauthorizedException('로그인이 필요합니다.');
 
     request.userId = verified.userId;
     return true;

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ApiError, apiDownload, apiRequest } from "@/lib/api";
 import { fileProblem, formatFileSize, type StoredFile } from "@/lib/files";
 import { useTeamChanged } from "@/lib/realtime";
+import { matchesSearch } from "@/lib/search";
+import SearchField from "../search-field";
 
 /**
  * 개인 과제 첨부 또는 팀 파일. 팀 파일에 assignmentId를 주면 그 팀 과제에 연결된 파일만 보이고,
@@ -58,19 +60,29 @@ export default function FilePanel({
   const [notice, setNotice] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [filter, setFilter] = useState(ALL);
+  const [query, setQuery] = useState("");
   const [uploadTag, setUploadTag] = useState(UNTAGGED);
   // 재조회 중에도 이전 목록을 보여 깜빡이지 않게 한다.
   const reloading = result?.revision !== revision;
   const files = result?.files ?? [];
   const assignments = result?.assignments ?? [];
-  const visible = files.filter((file) =>
-    fixedId
-      ? file.teamAssignmentId === fixedId
-      : !tagMode || filter === ALL
-        ? true
-        : filter === UNTAGGED
-          ? file.teamAssignmentId === null
-          : file.teamAssignmentId === filter,
+  const visible = files.filter(
+    (file) =>
+      (fixedId
+        ? file.teamAssignmentId === fixedId
+        : !tagMode || filter === ALL
+          ? true
+          : filter === UNTAGGED
+            ? file.teamAssignmentId === null
+            : file.teamAssignmentId === filter) &&
+      // 검색은 팀 파일 탭(tagMode)에서만 보인다.
+      (!tagMode ||
+        matchesSearch(
+          query,
+          file.fileName,
+          file.uploaderNickname,
+          file.teamAssignmentTitle,
+        )),
   );
 
   useEffect(() => {
@@ -279,36 +291,46 @@ export default function FilePanel({
       ) : (
         <>
           {tagMode && files.length > 0 && (
-            <label className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
-              과제별 보기
-              <select
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-                className={selectClass}
-              >
-                <option value={ALL}>전체 ({files.length})</option>
-                <option value={UNTAGGED}>
-                  과제 연결 안 됨 (
-                  {files.filter((file) => !file.teamAssignmentId).length})
-                </option>
-                {assignments.map(({ id, title }) => (
-                  <option key={id} value={id}>
-                    {title} (
-                    {
-                      files.filter((file) => file.teamAssignmentId === id)
-                        .length
-                    }
-                    )
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+                과제별 보기
+                <select
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  className={selectClass}
+                >
+                  <option value={ALL}>전체 ({files.length})</option>
+                  <option value={UNTAGGED}>
+                    과제 연결 안 됨 (
+                    {files.filter((file) => !file.teamAssignmentId).length})
                   </option>
-                ))}
-              </select>
-            </label>
+                  {assignments.map(({ id, title }) => (
+                    <option key={id} value={id}>
+                      {title} (
+                      {
+                        files.filter((file) => file.teamAssignmentId === id)
+                          .length
+                      }
+                      )
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <SearchField
+                value={query}
+                onChange={setQuery}
+                label="팀 파일 검색"
+                placeholder="파일 이름·올린 사람·과제 검색"
+              />
+            </div>
           )}
           {visible.length === 0 ? (
             <p className="rounded-xl bg-zinc-50 px-4 py-8 text-center text-sm text-zinc-500">
               {files.length === 0 || fixedId
                 ? "아직 올린 파일이 없습니다."
-                : "선택한 과제에 연결된 파일이 없습니다."}
+                : query.trim()
+                  ? "검색 결과가 없습니다."
+                  : "선택한 과제에 연결된 파일이 없습니다."}
             </p>
           ) : (
             <ul
