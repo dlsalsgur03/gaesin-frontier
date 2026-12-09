@@ -198,14 +198,6 @@ export default function Teams() {
           )}
           <div className="flex items-center justify-between gap-3 border-t border-zinc-100 pt-5">
             <h3 className="font-semibold">내 팀</h3>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!current}
-              onClick={() => setRevision((value) => value + 1)}
-            >
-              새로고침
-            </button>
           </div>
           {!current ? (
             <p role="status" className="py-6 text-center text-zinc-500">

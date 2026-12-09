@@ -87,8 +87,8 @@ ID는 BigInt를 문자열로 변환한다. 개인·팀 과제의 ID가 같을 �
 
 ## 프론트엔드 연결
 
-- `frontend/src/components/calendar/calendar.tsx`: 월 상태, 과제·일정·할 일 요청과 취소, 로딩·오류·재시도·새로고침, 401 시 로그인 이동.
-  모든 팀의 `assignments`·`schedules`·`team` 변경, `team:removed`, 소켓 재연결 때 보고 있는 달을 조용히 다시 불러온다.
+- `frontend/src/components/calendar/calendar.tsx`: 월 상태, 과제·일정·할 일 요청과 취소, 로딩·오류·재시도, 401 시 로그인 이동.
+  모든 팀의 `assignments`·`schedules`·`team` 변경, `team:removed`, 개인 과제 `assignments:changed`, 소켓 재연결 때 보고 있는 달을 조용히 다시 불러온다.
 - `month-calendar.tsx`: 필터(전체/개인/팀)를 적용한다. 과제를 누르면 편집 창(팀 과제는 팀 과제 API), 일정은 일정 수정 창,
   할 일 제목은 할 일 수정 창(팀 멤버를 먼저 불러와 담당자 목록을 채운다)을 연다. 일정과 할 일은 전체·팀 필터에서 보인다.
 - `calendar-week.tsx`: 과제 막대, 날짜 칸 아래의 팀 일정(주황 점)과 내 할 일(체크박스)을 그린다.

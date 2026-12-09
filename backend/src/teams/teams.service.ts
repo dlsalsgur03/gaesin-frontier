@@ -135,6 +135,8 @@ export class TeamsService {
       }),
     );
     this.realtime.joinTeam(ownerId, team.id);
+    // 만든 사람의 다른 탭·기기 팀 목록에도 바로 보이게 한다.
+    this.realtime.teamChanged(team.id, 'team');
     return this.detail(userId, team.id);
   }
 

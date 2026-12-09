@@ -148,6 +148,14 @@ export class RealtimeGateway
     });
   }
 
+  /**
+   * 개인 과제가 바뀌었음을 본인의 모든 연결(다른 탭·기기 포함)에 알린다.
+   * 내용은 보내지 않으며 받은 화면이 REST로 다시 불러온다. 커밋이 끝난 뒤 호출한다.
+   */
+  assignmentsChanged(userId: bigint | string) {
+    this.emitToUser(userId, 'assignments:changed', {});
+  }
+
   /** 한 사용자의 모든 연결(다른 탭·기기 포함)에 이벤트를 보낸다. */
   emitToUser(userId: bigint | string, event: string, payload: unknown) {
     this.server?.to(userRoom(userId)).emit(event, payload);

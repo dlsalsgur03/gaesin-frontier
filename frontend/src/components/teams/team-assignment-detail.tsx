@@ -192,14 +192,6 @@ export default function TeamAssignmentDetail({
           <button
             type="button"
             className={buttonClass}
-            disabled={busy || reloading}
-            onClick={() => setRevision((value) => value + 1)}
-          >
-            새로고침
-          </button>
-          <button
-            type="button"
-            className={buttonClass}
             onClick={() => setEditing(true)}
           >
             과제 수정

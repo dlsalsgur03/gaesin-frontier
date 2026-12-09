@@ -26,6 +26,8 @@ export type RealtimeEvents = {
   "team:removed": (payload: { teamId: string }) => void;
   /** 내가(다른 탭·기기 포함) 팀 채팅을 읽었다. 남은 안 읽은 수가 온다. */
   "messages:read": (payload: { teamId: string; unreadCount: number }) => void;
+  /** 내가(다른 탭·기기 포함) 개인 과제를 등록·수정·삭제했다. 내용 없이 오며 화면이 다시 불러온다. */
+  "assignments:changed": () => void;
 };
 
 export type RealtimeStatus = "connecting" | "connected" | "offline";
@@ -193,6 +195,15 @@ export function useTeamChanged(
     },
     enabled,
   );
+  useRealtimeResync(onChange, enabled);
+}
+
+/**
+ * 내 개인 과제가 바뀌면(다른 탭·기기 포함) onChange를 부른다.
+ * useTeamChanged처럼 다시 연결되면 놓친 알림 대신 한 번 부른다.
+ */
+export function useAssignmentsChanged(onChange: () => void, enabled = true) {
+  useRealtimeEvent("assignments:changed", onChange, enabled);
   useRealtimeResync(onChange, enabled);
 }
 

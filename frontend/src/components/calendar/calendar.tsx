@@ -96,12 +96,14 @@ export default function Calendar() {
     };
   }, [from, to, requestKey, quiet, router]);
 
-  // 팀 과제·할 일·일정 변경, 팀 이름 변경, 참여·탈퇴·삭제를 새로고침 없이 반영한다.
+  // 팀 과제·할 일·일정 변경, 팀 이름 변경, 참여·탈퇴·삭제를 바로 반영한다.
   // 할 일 변경은 서버가 assignments 범위로 알린다.
   useTeamChanged(null, ["assignments", "schedules", "team"], () =>
     setQuiet((value) => value + 1),
   );
   useRealtimeEvent("team:removed", () => setQuiet((value) => value + 1));
+  // 다른 탭·기기에서 바꾼 개인 과제. 다시 연결될 때의 재조회는 위 useTeamChanged가 한다.
+  useRealtimeEvent("assignments:changed", () => setQuiet((value) => value + 1));
 
   // 다른 달의 응답이나 재시도 전 데이터가 현재 달에 잠시 표시되지 않도록 한다.
   const current = result?.key === requestKey ? result : null;
