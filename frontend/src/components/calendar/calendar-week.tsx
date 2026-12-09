@@ -100,12 +100,12 @@ export default function CalendarWeek({
                 : "text-zinc-700";
 
           return (
-            <div key={key} className="px-2 py-2 sm:px-3">
+            <div key={key} className="px-0.5 py-2 sm:px-3">
               <time
                 dateTime={key}
                 aria-current={isToday ? "date" : undefined}
                 aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][index]}요일${isToday ? ", 오늘" : ""}`}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-blue-600 font-bold text-white" : `font-medium ${dateColor}`}`}
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums sm:h-8 sm:w-8 sm:text-sm ${isToday ? "bg-blue-600 font-bold text-white" : `font-medium ${dateColor}`}`}
               >
                 {date.getDate()}
               </time>
@@ -142,7 +142,7 @@ export default function CalendarWeek({
                     gridColumn: `${column} / span ${span}`,
                     gridRow: lane,
                   }}
-                  className="mx-1 min-w-0"
+                  className="mx-0.5 min-w-0 sm:mx-1"
                 >
                   <button
                     type="button"
@@ -150,11 +150,11 @@ export default function CalendarWeek({
                     aria-label={description}
                     aria-haspopup="dialog"
                     onClick={() => onSelectAssignment(assignment)}
-                    className={`block h-full min-h-11 w-full min-w-0 cursor-pointer border px-2 py-1.5 text-left transition hover:brightness-95 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${color} ${continuesBefore ? "rounded-l-none border-l-2 border-l-current" : "rounded-l-md"} ${continuesAfter ? "rounded-r-none border-r-2 border-r-current" : "rounded-r-md"}`}
+                    className={`block h-full min-h-11 w-full min-w-0 cursor-pointer border px-1 py-1.5 text-left sm:px-2 transition hover:brightness-95 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${color} ${continuesBefore ? "rounded-l-none border-l-2 border-l-current" : "rounded-l-md"} ${continuesAfter ? "rounded-r-none border-r-2 border-r-current" : "rounded-r-md"}`}
                   >
                     <div
                       aria-hidden="true"
-                      className="flex items-center gap-1 text-xs font-semibold"
+                      className="flex items-center gap-0.5 text-[11px] font-semibold sm:gap-1 sm:text-xs"
                     >
                       {continuesBefore && <span>‹</span>}
                       <span
@@ -166,7 +166,7 @@ export default function CalendarWeek({
                     </div>
                     <p
                       aria-hidden="true"
-                      className="mt-0.5 truncate text-[11px]"
+                      className="mt-0.5 hidden truncate text-[11px] sm:block"
                     >
                       {label}
                       {` · ${statusLabel[assignment.status]}`}
@@ -189,7 +189,7 @@ export default function CalendarWeek({
             if (daySchedules.length + dayTasks.length === 0)
               return <div key={key} />;
             return (
-              <div key={key} className="min-w-0 space-y-0.5 px-1">
+              <div key={key} className="min-w-0 space-y-0.5 sm:px-1">
                 {daySchedules.length > 0 && (
                   <ul
                     aria-label={`${key} 팀 일정`}
@@ -210,7 +210,7 @@ export default function CalendarWeek({
                             className="flex min-w-0 items-center gap-1"
                           >
                             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
-                            <span className="shrink-0 tabular-nums text-zinc-500">
+                            <span className="hidden shrink-0 tabular-nums text-zinc-500 sm:inline">
                               {dayTimeLabel(schedule, key)}
                             </span>
                             <span className="min-w-0 truncate font-medium text-zinc-900">
@@ -219,7 +219,7 @@ export default function CalendarWeek({
                           </span>
                           <span
                             aria-hidden="true"
-                            className="block truncate pl-2.5 text-zinc-500"
+                            className="hidden truncate pl-2.5 text-zinc-500 sm:block"
                           >
                             {schedule.teamName}
                           </span>
@@ -294,7 +294,10 @@ function CalendarTaskItem({
         >
           {task.title}
         </span>
-        <span aria-hidden="true" className="block truncate text-zinc-500">
+        <span
+          aria-hidden="true"
+          className="hidden truncate text-zinc-500 sm:block"
+        >
           {task.teamName}
           {task.status === "IN_PROGRESS" ? " · 진행 중" : ""}
         </span>

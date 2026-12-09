@@ -265,7 +265,7 @@ export default function TeamDetailPanel({
 
       <nav
         aria-label="팀룸 메뉴"
-        className="flex gap-1 border-b border-zinc-200 px-5 sm:px-7"
+        className="flex gap-1 overflow-x-auto border-b border-zinc-200 px-5 sm:px-7"
       >
         {sections.map((item) => (
           <button
@@ -273,7 +273,7 @@ export default function TeamDetailPanel({
             type="button"
             aria-current={section === item.id ? "page" : undefined}
             onClick={() => setSection(item.id)}
-            className={`inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${section === item.id ? "border-blue-600 text-blue-700" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${section === item.id ? "border-blue-600 text-blue-700" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
           >
             {item.label}
             {item.id === "chat" && <UnreadBadge teamId={team.id} />}

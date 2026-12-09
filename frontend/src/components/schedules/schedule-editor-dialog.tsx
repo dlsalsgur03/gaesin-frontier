@@ -140,7 +140,7 @@ export default function ScheduleEditorDialog({
           type="button"
           onClick={onClose}
           disabled={busy}
-          className={buttonClass}
+          className={`${buttonClass} shrink-0`}
           aria-label="일정 창 닫기"
         >
           닫기
