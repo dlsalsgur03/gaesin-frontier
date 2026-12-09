@@ -106,7 +106,7 @@ export default function Teams() {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <section
         aria-labelledby="teams-title"
         className="rounded-2xl border border-zinc-200 bg-white shadow-sm"

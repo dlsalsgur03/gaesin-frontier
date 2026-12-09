@@ -70,6 +70,23 @@ function useDocumentVisible() {
   );
 }
 
+const touchQuery = "(pointer: coarse)";
+
+function subscribeTouch(listener: () => void) {
+  const media = window.matchMedia(touchQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+/** 터치 화면이 주 입력인지. 휴대폰 키보드에는 Shift+Enter가 없어 Enter를 줄바꿈으로 쓴다. */
+function useTouchInput() {
+  return useSyncExternalStore(
+    subscribeTouch,
+    () => window.matchMedia(touchQuery).matches,
+    () => false,
+  );
+}
+
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
@@ -148,6 +165,7 @@ export default function TeamChat({
   const [unseen, setUnseen] = useState(false);
 
   const visible = useDocumentVisible();
+  const touchInput = useTouchInput();
   /** 마지막으로 읽음 처리를 보낸 메시지 ID. 같은 요청을 반복하지 않는다. */
   const lastReadRef = useRef<string | null>(null);
   const lastId = messages.at(-1)?.id;
@@ -460,7 +478,9 @@ export default function TeamChat({
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               // 한글 조합 중의 Enter는 글자 확정이므로 보내지 않는다.
+              // 터치 화면에서는 Enter가 줄바꿈이고 보내기 버튼으로 보낸다.
               if (
+                !touchInput &&
                 event.key === "Enter" &&
                 !event.shiftKey &&
                 !event.nativeEvent.isComposing &&
@@ -481,7 +501,11 @@ export default function TeamChat({
           </button>
         </div>
         <p className="flex justify-between gap-2 text-xs text-zinc-500">
-          <span>Enter로 보내기 · Shift+Enter로 줄바꿈</span>
+          <span>
+            {touchInput
+              ? "보내기 버튼으로 보내기 · Enter로 줄바꿈"
+              : "Enter로 보내기 · Shift+Enter로 줄바꿈"}
+          </span>
           <span>
             {draft.length.toLocaleString()}/
             {MESSAGE_MAX_LENGTH.toLocaleString()}

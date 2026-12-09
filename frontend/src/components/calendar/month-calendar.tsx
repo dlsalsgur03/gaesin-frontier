@@ -362,14 +362,9 @@ export default function MonthCalendar({
         </p>
       )}
 
-      <div
-        role="region"
-        aria-busy={isLoading}
-        aria-label="월별 캘린더, 좁은 화면에서는 좌우로 스크롤하세요"
-        tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
-      >
-        <div aria-labelledby="calendar-month" className="min-w-[560px]">
+      {/* 좁은 화면에서도 7일이 한 화면에 들어오게 칸을 줄이고, 자세한 내용은 눌러서 연 창에서 본다. */}
+      <div role="region" aria-busy={isLoading} aria-label="월별 캘린더">
+        <div aria-labelledby="calendar-month">
           <div
             aria-hidden="true"
             className="grid grid-cols-7 border-y border-zinc-200 bg-zinc-50"
@@ -377,7 +372,7 @@ export default function MonthCalendar({
             {weekdays.map((day, index) => (
               <div
                 key={day}
-                className={`px-3 py-3 text-center text-xs font-semibold sm:text-sm ${index === 0 ? "text-red-500" : index === 6 ? "text-blue-600" : "text-zinc-500"}`}
+                className={`px-1 py-3 text-center text-xs font-semibold sm:px-3 sm:text-sm ${index === 0 ? "text-red-500" : index === 6 ? "text-blue-600" : "text-zinc-500"}`}
               >
                 {day}
               </div>
@@ -411,7 +406,8 @@ export default function MonthCalendar({
         표시됩니다. 팀 일정은 날짜 칸 아래에 주황 점으로 시각·제목·팀 이름과
         함께 표시되며, 일정 등록은 팀룸의 일정 탭에서 합니다. 나에게 배정되고
         마감일이 있는 할 일은 마감일 칸에 체크박스와 함께 표시되며, 체크하면
-        완료, 해제하면 진행 중이 됩니다.
+        완료, 해제하면 진행 중이 됩니다. 좁은 화면에서는 제목만 보이며, 누르면
+        자세한 정보를 볼 수 있습니다.
       </p>
       {taskEditor && (
         <TaskDialog
