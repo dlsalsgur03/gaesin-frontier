@@ -264,7 +264,7 @@ export default function TaskDialog({
               )}
               <button
                 type="submit"
-                className={`${buttonClass} ml-auto bg-blue-600 text-white`}
+                className={`${buttonClass} ml-auto bg-accent-600 text-white`}
               >
                 {busy ? "저장 중..." : task ? "변경 사항 저장" : "할 일 추가"}
               </button>

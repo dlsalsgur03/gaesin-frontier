@@ -1,18 +1,20 @@
-import { 
-  ConflictException, 
-  Injectable, 
-  UnauthorizedException 
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
-import { SignupDto } from './dto/signup.dto'
+import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
+import { settingsSelect, toSettings } from '../users/user-settings';
 
 @Injectable()
 export class AuthService {
-  constructor(    // 생성자
+  constructor(
+    // 생성자
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
@@ -37,7 +39,7 @@ export class AuthService {
           email: dto.email,
           passwordHash,
           nickname: dto.nickname,
-        }, 
+        },
         select: {
           id: true,
           email: true,
@@ -74,13 +76,12 @@ export class AuthService {
         email: true,
         nickname: true,
         passwordHash: true,
+        deletedAt: true,
       },
     });
 
-    if (!user) {
-      throw new UnauthorizedException(
-        '이메일 또는 비밀번호가 잘못되었습니다.',
-      );
+    if (!user || user.deletedAt) {
+      throw new UnauthorizedException('이메일 또는 비밀번호가 잘못되었습니다.');
     }
 
     const isPasswordValid = await argon2.verify(
@@ -89,16 +90,14 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException(
-        '이메일 또는 비밀번호가 잘못되었습니다.',
-      );
+      throw new UnauthorizedException('이메일 또는 비밀번호가 잘못되었습니다.');
     }
 
     const accessToken = await this.jwtService.signAsync({
       sub: user.id.toString(),
     });
 
-    return { 
+    return {
       accessToken,
       user: {
         id: user.id.toString(),
@@ -116,16 +115,21 @@ export class AuthService {
         email: true,
         nickname: true,
         createdAt: true,
+        deletedAt: true,
+        ...settingsSelect,
       },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt) {
       throw new UnauthorizedException('로그인이 필요합니다.');
     }
 
     return {
-      ...user,
       id: user.id.toString(),
+      email: user.email,
+      nickname: user.nickname,
+      createdAt: user.createdAt,
+      settings: toSettings(user),
     };
   }
 }

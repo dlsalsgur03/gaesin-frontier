@@ -82,7 +82,7 @@ export default function CalendarWeek({
         {dates.map((date) => (
           <div
             key={dateKey(date)}
-            className={`border-r border-zinc-200 last:border-r-0 ${dateKey(date) === todayKey ? "bg-blue-50/60" : date.getMonth() === month.getMonth() ? "bg-white" : "bg-zinc-50/70"}`}
+            className={`border-r border-zinc-200 last:border-r-0 ${dateKey(date) === todayKey ? "bg-accent-50/60" : date.getMonth() === month.getMonth() ? "bg-white" : "bg-zinc-50/70"}`}
           />
         ))}
       </div>
@@ -105,7 +105,7 @@ export default function CalendarWeek({
                 dateTime={key}
                 aria-current={isToday ? "date" : undefined}
                 aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][index]}요일${isToday ? ", 오늘" : ""}`}
-                className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums sm:h-8 sm:w-8 sm:text-sm ${isToday ? "bg-blue-600 font-bold text-white" : `font-medium ${dateColor}`}`}
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs tabular-nums sm:h-8 sm:w-8 sm:text-sm ${isToday ? "bg-accent-600 font-bold text-white" : `font-medium ${dateColor}`}`}
               >
                 {date.getDate()}
               </time>
@@ -150,7 +150,7 @@ export default function CalendarWeek({
                     aria-label={description}
                     aria-haspopup="dialog"
                     onClick={() => onSelectAssignment(assignment)}
-                    className={`block h-full min-h-11 w-full min-w-0 cursor-pointer border px-1 py-1.5 text-left sm:px-2 transition hover:brightness-95 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${color} ${continuesBefore ? "rounded-l-none border-l-2 border-l-current" : "rounded-l-md"} ${continuesAfter ? "rounded-r-none border-r-2 border-r-current" : "rounded-r-md"}`}
+                    className={`block h-full min-h-11 w-full min-w-0 cursor-pointer border px-1 py-1.5 text-left sm:px-2 transition hover:brightness-95 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-600 ${color} ${continuesBefore ? "rounded-l-none border-l-2 border-l-current" : "rounded-l-md"} ${continuesAfter ? "rounded-r-none border-r-2 border-r-current" : "rounded-r-md"}`}
                   >
                     <div
                       aria-hidden="true"
@@ -203,7 +203,7 @@ export default function CalendarWeek({
                           title={`${schedule.title} / ${schedule.teamName} / ${formatScheduleRange(schedule)}`}
                           aria-label={`${schedule.teamName} 팀 일정 ${schedule.title}, ${formatScheduleRange(schedule)}`}
                           onClick={() => onSelectSchedule(schedule)}
-                          className="block min-h-9 w-full min-w-0 rounded px-1 py-0.5 text-left text-[11px] leading-tight hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+                          className="block min-h-9 w-full min-w-0 rounded px-1 py-0.5 text-left text-[11px] leading-tight hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-accent-600"
                         >
                           <span
                             aria-hidden="true"
@@ -286,7 +286,7 @@ function CalendarTaskItem({
         title={`${task.title} / ${task.teamName} · ${task.teamAssignmentTitle} / ${statusLabel[task.status]}`}
         aria-label={description}
         onClick={() => onSelect(task)}
-        className="block min-h-9 min-w-0 flex-1 rounded px-0.5 py-0.5 text-left text-[11px] leading-tight hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+        className="block min-h-9 min-w-0 flex-1 rounded px-0.5 py-0.5 text-left text-[11px] leading-tight hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-accent-600"
       >
         <span
           aria-hidden="true"

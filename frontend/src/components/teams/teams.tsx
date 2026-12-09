@@ -11,7 +11,7 @@ import UnreadBadge from "../unread-badge";
 const inputClass =
   "min-h-10 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900";
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 export default function Teams() {
   const router = useRouter();
@@ -146,7 +146,7 @@ export default function Teams() {
               <button
                 type="submit"
                 disabled={busy}
-                className={`${buttonClass} border-blue-600 bg-blue-600 text-white`}
+                className={`${buttonClass} border-accent-600 bg-accent-600 text-white`}
               >
                 만들기
               </button>
@@ -192,7 +192,7 @@ export default function Teams() {
             </p>
           )}
           {notice && (
-            <p role="status" className="text-sm text-blue-700">
+            <p role="status" className="text-sm text-accent-700">
               {notice}
             </p>
           )}
@@ -232,7 +232,7 @@ export default function Teams() {
                       setNotice("");
                       setSelected(team.id);
                     }}
-                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-blue-600 ${selected === team.id ? "bg-blue-50" : "hover:bg-zinc-50"}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-accent-600 ${selected === team.id ? "bg-accent-50" : "hover:bg-zinc-50"}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-zinc-900">

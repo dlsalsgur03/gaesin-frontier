@@ -75,8 +75,14 @@ export class RealtimeGateway
         socket.handshake.headers.origin,
       );
       verifyAccessToken(this.jwtService, token)
-        .then((verified) => {
-          if (!verified)
+        .then(async (verified) => {
+          // 탈퇴한 계정의 남은 토큰으로는 연결하지 못한다.
+          const active =
+            verified &&
+            (await this.prisma.user.count({
+              where: { id: BigInt(verified.userId), deletedAt: null },
+            }));
+          if (!verified || !active)
             return next(rejection('UNAUTHENTICATED', '로그인이 필요합니다.'));
           socket.data = verified;
           next();
@@ -154,6 +160,16 @@ export class RealtimeGateway
    */
   assignmentsChanged(userId: bigint | string) {
     this.emitToUser(userId, 'assignments:changed', {});
+  }
+
+  /** 닉네임·화면 설정이 바뀌었음을 본인의 모든 연결에 알린다. 받은 화면이 /auth/me를 다시 불러온다. */
+  accountChanged(userId: bigint | string) {
+    this.emitToUser(userId, 'account:changed', {});
+  }
+
+  /** 탈퇴한 사용자의 모든 연결을 끊는다. */
+  disconnectUser(userId: bigint | string) {
+    this.server?.in(userRoom(userId)).disconnectSockets(true);
   }
 
   /** 한 사용자의 모든 연결(다른 탭·기기 포함)에 이벤트를 보낸다. */

@@ -213,7 +213,7 @@ export default function ScheduleEditorDialog({
               <button
                 type="button"
                 onClick={() => setForm({ ...form, endAt: "" })}
-                className="font-semibold text-blue-700 underline"
+                className="font-semibold text-accent-700 underline"
               >
                 종료 비우기
               </button>
@@ -267,7 +267,7 @@ export default function ScheduleEditorDialog({
               )}
               <button
                 type="submit"
-                className={`${buttonClass} ml-auto bg-blue-600 text-white`}
+                className={`${buttonClass} ml-auto bg-accent-600 text-white`}
               >
                 {busy
                   ? "저장 중..."

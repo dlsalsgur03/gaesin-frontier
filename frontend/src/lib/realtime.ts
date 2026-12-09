@@ -28,6 +28,8 @@ export type RealtimeEvents = {
   "messages:read": (payload: { teamId: string; unreadCount: number }) => void;
   /** 내가(다른 탭·기기 포함) 개인 과제를 등록·수정·삭제했다. 내용 없이 오며 화면이 다시 불러온다. */
   "assignments:changed": () => void;
+  /** 내가(다른 탭·기기 포함) 닉네임이나 화면 설정을 바꿨다. 화면이 /auth/me를 다시 불러온다. */
+  "account:changed": () => void;
 };
 
 export type RealtimeStatus = "connecting" | "connected" | "offline";

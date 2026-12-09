@@ -318,7 +318,7 @@ export default function AssignmentEditorDialog({
                 )}
                 <button
                   type="submit"
-                  className={`${buttonClass} ml-auto bg-blue-600 text-white`}
+                  className={`${buttonClass} ml-auto bg-accent-600 text-white`}
                 >
                   {busy ? "저장 중..." : id ? "변경 사항 저장" : "과제 등록"}
                 </button>

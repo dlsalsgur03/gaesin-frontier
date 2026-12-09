@@ -23,7 +23,7 @@ const sections = [
 const inputClass =
   "min-h-10 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900";
 const buttonClass =
-  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
+  "min-h-10 shrink-0 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 disabled:opacity-50";
 
 /** 되돌리기 어려운 작업은 한 번 더 확인한다. */
 type Confirm =
@@ -265,7 +265,7 @@ export default function TeamDetailPanel({
             type="button"
             aria-current={section === item.id ? "page" : undefined}
             onClick={() => setSection(item.id)}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${section === item.id ? "border-blue-600 text-blue-700" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent-600 ${section === item.id ? "border-accent-600 text-accent-700" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
           >
             {item.label}
             {item.id === "chat" && <UnreadBadge teamId={team.id} />}
@@ -314,7 +314,7 @@ export default function TeamDetailPanel({
             </p>
           )}
           {notice && (
-            <p role="status" className="text-sm text-blue-700">
+            <p role="status" className="text-sm text-accent-700">
               {notice}
             </p>
           )}
